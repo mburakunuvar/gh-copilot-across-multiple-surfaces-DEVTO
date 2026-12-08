@@ -5,152 +5,111 @@ description: 'Provision the initial Azure Container Apps infrastructure and depl
 
 # ACA infrastructure provisioner
 
-Guide students through the initial **Azure Infra Provisioning-ACA** task.
-Use Azure CLI and the repository's existing GitHub Actions workflow, not azd,
-Bicep, a new application scaffold, or a separate deployment pipeline.
-
-Follow these phases in order: preflight, approval, provisioning, deployment,
-verification, and handoff. Do not mark a phase successful without evidence.
+Deploy the workshop starter using Azure CLI and the existing GitHub Actions
+workflow. Do not edit HTML, scaffold an app, add azd/Bicep, or create another
+deployment pipeline.
 
 ## Read first
 
-Resolve these paths relative to this skill:
+- [Runbook](../../../template-azureapp.md): commands and verification.
+- [Issue template](../../ISSUE_TEMPLATE/01-azure-setup.md).
+- [Deployment workflow](../../workflows/azure-container-apps.yml): secret names and image settings.
+- [Dockerfile](../../../Dockerfile), [homepage](../../../index.html), and
+  [resource inventory](../../../azure_resource.md).
 
-- [Student runbook](../../../template-azureapp.md): command reference and completion contract.
-- [Provisioning issue](../../ISSUE_TEMPLATE/01-azure-setup.md).
-- [Deployment workflow](../../workflows/azure-container-apps.yml): authoritative secret names, image tags, and deployment settings.
-- [Dockerfile](../../../Dockerfile), [starter homepage](../../../index.html),
-  and [resource inventory](../../../azure_resource.md).
+Run the runbook in order in one Bash session. Do not execute provisioning commands
+before approval.
 
-Use the runbook's commands in a single Bash session where variables persist.
-Never execute its whole checklist blindly: complete each approval/check first.
+## 1. Resolve defaults without a questionnaire
 
-## 1. Preflight
+Check the runbook's tools, Azure CLI authentication, GitHub authentication,
+repository access, workflow availability, and required providers/CLI extension.
+Ask for sign-in only when missing; do not install tools without consent.
 
-- Check `az`, `gh`, `git`, `jq`, `curl`, and `cmp`. Check `az account show`,
-  `gh auth status`, repository access, workflow availability, and repository
-  Actions/secret-management permissions. Request installation/authentication
-  only for missing prerequisites; never install tools globally without consent.
-- Detect the student's repository with `gh repo view`, not a hardcoded upstream
-  owner. Confirm the subscription, tenant, region, resource group, ACR,
-  Container Apps environment, app name, deployment branch, and deployment
-  service principal to reuse or create. Do not assume one visible subscription
-  is the intended subscription.
-- Inspect `azure_resource.md` for existing resources, then validate them against
-  Azure. Never treat arbitrary CLI errors as "not found." Stop on authorization,
-  policy, networking, conflicting-resource, or incompatible-configuration errors.
-- Confirm required providers (`Microsoft.App`, `Microsoft.ContainerRegistry`,
-  and `Microsoft.OperationalInsights` if logging is used) are registered and the
-  `containerapp` CLI extension is available. Register/install missing components
-  only after approval, then wait for readiness.
-- Resolve the chosen remote branch to a full commit SHA. Compare its
-  `index.html` with the local page, including uncommitted changes. It must be
-  the student's intended raw starter homepage (currently headed
-  `Welcome to the World of GH Copilot`), not a newly generated page.
-  If it has been beautified, differs locally/remotely, or the branch moves,
-  stop and ask which committed starter version to deploy. Never restore files,
-  push content, or silently deploy different content.
-- Explain that Actions builds the **remote committed branch**, not the local
-  worktree. Preserve every HTML page and the nginx Dockerfile; serving the raw
-  homepage still includes its existing linked pages.
+Propose these overridable defaults:
 
-## 2. Approval gate
+| Setting | Default |
+|---|---|
+| Subscription | Enabled subscription from `az account show` |
+| Repository and branch | Current GitHub repository and its default branch |
+| Region | `swedencentral` (Sweden Central) |
+| Resource group | `live-demo-ghcp` |
+| Environment / app | `cae-ghcp-demo` / `ca-ghcp-demo` |
+| ACR / deployment identity | Repository/subscription-derived names from the runbook |
 
-Before any cloud or GitHub mutation, summarize:
+Use the student's repository, not a hardcoded upstream owner. Inspect existing
+workshop resources and identities before proposing reuse. Check ACR availability.
+Stop on access/policy errors or incompatible resources; do not interpret every
+failed lookup as absence or silently change subscriptions.
 
-- Target repository/branch/commit, subscription, tenant, region, and resource names.
-- Resource group, Basic ACR, ACA environment, possible associated Log Analytics
-  workspace, and one externally accessible app on port 80. The existing workflow
-  runs one replica; this and registry/logging storage may incur ongoing costs.
-- Resources/identities to create or reuse, role assignments, ACR admin enablement,
-  and all repository secrets to create or overwrite.
-- Demo authentication tradeoff: a service-principal client secret and ACR admin
-  credentials preserve this workshop's workflow, but are not the recommended
-  production OIDC/managed-identity design.
+Resolve the remote branch to a full commit SHA. Check that its homepage is the
+intended raw starter and compare it with the local page. **CRLF/LF-only differences
+are harmless:** report them briefly and continue without rewriting files. Ask
+only for real content differences, a changed deployment ref, or other unresolved
+conflicts. Actions deploys the remote commit, not local uncommitted changes.
 
-Obtain explicit approval. Do not rotate credentials, overwrite existing secrets,
-create identities, grant roles, or enable ACR admin access without consent.
-Never grant subscription-wide Contributor/Owner to simplify the exercise.
+## 2. Ask once, then continue
 
-## 3. Provision and configure
+Show one compact plan containing:
 
-Follow the [runbook](../../../template-azureapp.md):
+- Repository, branch/commit, subscription name/ID, tenant, region, resource names.
+- Basic ACR, ACA environment (and possible logging workspace), public app on
+  port 80 with one replica, and ongoing cost warning.
+- Identity to create/reuse, resource-group Contributor and registry-scoped push
+  role, provider registration/extension installation if needed, ACR admin access,
+  and the ten workflow secret names. Identify any existing secrets to overwrite.
+- Client-secret/ACR-admin authentication is for this demo, not production.
 
-1. Select the approved subscription; create or validate the resource group,
-   Basic ACR, and Container Apps environment in the selected region.
-2. Enable ACR admin access **before** retrieving its credentials.
-3. Reuse an approved deployment identity, or create a dedicated service principal
-   with Contributor scoped to the demo resource group. Creating an application
-   requires directory permissions; assigning roles requires role-assignment
-   permissions. If unavailable, stop and give the student the precise
-   administrator action needed.
-4. Check the registry permission mode. Grant only the appropriate registry push
-   role at registry scope: `AcrPush` for legacy RBAC, or
-   `Container Registry Repository Writer` for RBAC+ABAC. Confirm permissions and
-   allow bounded propagation retries; never keep granting broader roles.
-5. Set the workflow's ten secrets. Transfer generated credentials directly to
-   `gh secret set` through stdin, with no shell tracing, secret output, tracked
-   credential files, or secret values in chat/issue comments. For an existing
-   identity, the student can enter its client secret in GitHub's secure settings
-   UI; never ask them to paste it into chat. Secret names can be listed, but
-   existing secret values cannot be read back.
+**Immediately use the user-input tool** to offer **Approve the displayed plan**,
+**Change details**, or **Cancel**. Do not end with "blocked awaiting approval."
+If no input tool exists, request a short affirmative reply referring to the
+displayed plan, never a long verbatim paragraph or credentials.
 
-Validate reused resource locations, environment identity, SKU, ingress settings,
-and registry configuration. Stop before changing an unrelated existing app.
-Report errors and partial state explicitly; never delete resources automatically.
+On approval, continue provisioning and workflow dispatch without another prompt
+for already-approved operations. On changes, revise the plan and request approval.
+On decline/cancel/no answer, make no mutations. Ask again only for a material
+change of target, permissions, identity, or secret overwrites. Never grant
+subscription-wide Contributor/Owner or rotate credentials to simplify the demo.
 
-## 4. Deploy the starter commit
+## 3. Provision and deploy
 
-- Confirm the approved remote branch still points to the expected SHA.
-- Record existing dispatch run IDs, dispatch
-  `Azure Container Apps CI/CD` with an explicit `--repo` and `--ref`, and
-  discover the new run using the runbook's bounded correlation procedure.
-- Require exactly one new `workflow_dispatch` run for the approved branch/SHA.
-  Never select merely the latest run. On concurrent ambiguity, stop and ask the
-  student to identify their run. Do not dispatch repeatedly to resolve discovery
-  delays.
-- Wait using `gh run watch --exit-status`; require conclusion `success`.
-  For failure, inspect that run's failed logs without exposing credentials.
-  Do not continue to successful handoff for failed/cancelled runs.
-- The workflow already builds nginx, pushes a commit-tagged image, and creates
-  the Container App. Do not pre-create a sample app or substitute a public demo image.
+Follow the runbook:
 
-## 5. Verify the actual outcome
+1. Select the approved subscription; register missing providers/install the
+   extension if approved. Create or reuse compatible workshop resources.
+2. Enable ACR admin. Reuse an approved deployment identity, or create a new
+   dedicated one only after checking that its name is unused. Do not run
+   `create-for-rbac` against an existing identity and reset its credential.
+3. Assign resource-group management access and the registry push role appropriate
+   to its permission mode. Directory/RBAC permission denials require a precise
+   administrator action, not broader permissions or an automatic retry loop.
+4. Transfer credentials directly into the ten GitHub secrets without printing
+   them, shell tracing, credential files, or secret values in chat. Preserve
+   existing approved secrets when reuse is sufficient.
+5. Recheck the approved SHA, dispatch the existing workflow once with explicit
+   repository/ref, and correlate the new run by ID, event, branch, and SHA.
+   Never select an unrelated latest run; stop on ambiguity.
+6. Watch with `--exit-status` and require `success`. On failure, inspect that
+   run's failed logs without exposing secrets and report the blocker/partial state.
 
-Use the runbook's bounded checks. Require:
+Do not pre-create a sample app: the workflow builds nginx and creates the app.
+Never delete resources automatically after a failure.
 
-1. Successful correlated workflow run with the approved `headSha`.
-2. Successful ACA provisioning, matching latest/ready revision, and the expected
-   ACR image `ghcp-demo-site:<first-seven-commit-characters>`.
-3. External ingress targeting port 80 and a nonempty HTTPS FQDN.
-4. HTTPS GET returns HTTP 200 **and** its body exactly matches `index.html`
-   retrieved from the deployed commit. An HTTP-200 nginx welcome page is a failure.
+## 4. Verify and hand off
 
-Do not weaken checks after a failure. Diagnose the selected run/revision and
-report remaining blockers. Remove only temporary files created by this execution.
+Use bounded readiness/HTTPS retries from the runbook. Require the expected
+commit-tagged image, ready revision, external ingress on port 80, and HTTPS 200
+with a body **byte-for-byte identical to the remote committed homepage**.
+Line-ending tolerance applies only to local preflight, not live verification.
+A default nginx welcome page is not success.
 
-## 6. Handoff
+After verification, update actual nonsecret values in `azure_resource.md` and
+report the commit, successful workflow URL, live URL, and resource names.
+Find the provisioning issue by title, not a fixed GitHub number. Ask before
+committing/pushing, posting evidence, or closing it. Page development, later
+redeployments, audits, and post-demo deletion are separate tasks.
 
-- After verification, update only actual nonsecret values in
-  [azure_resource.md](../../../azure_resource.md).
-- Report resource names, region, deployed commit, workflow run URL, live URL,
-  successful response/content comparison, and remaining cost/cleanup reminder.
-- Find the provisioning issue by exact title `Azure Infra Provisioning-ACA`;
-  workshop order does not guarantee GitHub issue number 1.
-- Obtain confirmation before committing, pushing, posting issue evidence, or
-  closing the issue. If permitted, include only resource documentation in the
-  commit and preserve unrelated student changes.
-- Keep page development, later full-site redeployment, infrastructure auditing,
-  and post-demo resource deletion out of this skill.
-
-## Reference and invocation
-
-This is an original workshop-specific workflow informed by Microsoft's
-[Azure Skills](https://github.com/microsoft/azure-skills) preflight, approval,
-validation, deployment, and handoff pattern. No Azure Skills plugin installation
-is required. Do not invoke the generic azd preparation/deployment pipeline for
-this CLI/Actions exercise.
-
-Natural-language skill selection is model-dependent. If the deployment prompt
-does not select this skill, explicitly say:
+This self-contained demo follows the preflight/approval/verification pattern of
+[Azure Skills](https://github.com/microsoft/azure-skills); no plugin is required.
+If automatic selection fails, students can explicitly request:
 `Use the aca-infra-provisioner skill to deploy this project's starter site.`
