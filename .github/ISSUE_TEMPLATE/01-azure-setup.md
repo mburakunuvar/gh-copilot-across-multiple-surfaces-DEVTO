@@ -6,24 +6,26 @@ labels: "init-demo"
 ---
 
 ## Task
-Deploy this repo as one container running on Azure Container Apps.
+Deploy the existing raw starter site as one container on Azure Container Apps.
+Do not modify or beautify `index.html` or the child pages.
+
+### Start with Copilot
+
+> Deploy this project to Azure Container Apps.
+
+Use the repository-local `aca-infra-provisioner` skill at
+`.github/skills/aca-infra-provisioner/SKILL.md` and the `template-azureapp.md` runbook.
+If automatic selection does not occur, explicitly ask Copilot to use the skill.
 
 ### Steps
-1. `az login`
-2. `az group create --name <rg-name> --location <region>`
-3. `az acr create --name <acr-name> --resource-group <rg-name> --sku Basic`
-4. `az containerapp env create --name <env-name> --resource-group <rg-name> --location <region>`
-5. Set these repository secrets:
-   - `AZURE_CLIENT_ID`
-   - `AZURE_TENANT_ID`
-   - `AZURE_SUBSCRIPTION_ID`
-   - `AZURE_CLIENT_SECRET`
-   - `ACR_LOGIN_SERVER` from `az acr show --name <acr-name> --resource-group <rg-name> --query loginServer -o tsv`
-   - `ACR_USERNAME` from `az acr credential show --name <acr-name> --resource-group <rg-name> --query username -o tsv`
-   - `ACR_PASSWORD` from `az acr credential show --name <acr-name> --resource-group <rg-name> --query passwords[0].value -o tsv`
-   - `AZURE_RESOURCE_GROUP` set to `<rg-name>`
-   - `AZURE_CONTAINERAPP_NAME` set to `<app-name>`
-   - `AZURE_CONTAINERAPPS_ENVIRONMENT` set to `<env-name>`
-6. `gh workflow run "Azure Container Apps CI/CD"`
-7. Verify the live URL: `az containerapp show --name <app-name> --resource-group <rg-name> --query "properties.configuration.ingress.fqdn" -o tsv`
-8. Update `azure_resource.md` with the actual resource details, commit and push.
+1. Confirm the target repository, remote starter commit, subscription, region, and resource names.
+2. Approve costs and changes, then provision the resource group, Basic ACR, and ACA environment.
+3. Configure the scoped deployment identity, enable ACR admin access, and securely set the workflow's ten repository secrets. Never paste secrets into chat.
+4. Dispatch the existing **Azure Container Apps CI/CD** workflow on the approved branch and wait for the correlated run to succeed.
+5. Verify the expected image/revision and HTTPS HTTP 200 with content matching the starter `index.html` at the deployed commit.
+6. Update `azure_resource.md` with actual nonsecret resource details.
+
+### Completion
+- Record the deployed commit, successful workflow run URL, live URL, and content verification.
+- Ask before committing/pushing, posting evidence, or closing this issue; do not assume its GitHub number is 1.
+- Leave page development, later full-site deployment, and resource cleanup to their separate workshop tasks.
