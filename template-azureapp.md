@@ -1,6 +1,6 @@
 # template-azureapp.md
 
-Purpose: Reusable template to accelerate resolving Issue #1 (Azure Container Apps Setup) without modifying unrelated repository files.
+Purpose: Reusable template to accelerate resolving Issue #1 (Azure Infra Provisioning-ACA) without modifying unrelated repository files.
 
 ## Scope Guardrails
 
@@ -11,7 +11,7 @@ Purpose: Reusable template to accelerate resolving Issue #1 (Azure Container App
 
 Use this exact prompt when starting execution:
 
-"address issue #1 Azure Container Apps Setup (Pre-demo) based on template-azureapp.md"
+"address issue #1 Azure Infra Provisioning-ACA (Pre-demo) based on template-azureapp.md"
 
 When executing, follow this template strictly and avoid unrelated changes.
 

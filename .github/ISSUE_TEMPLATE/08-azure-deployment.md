@@ -9,7 +9,7 @@ labels: "copilot-cli"
 Deploy the full site to Azure Container Apps and verify it is live.
 
 ## Pre-flight requirements
-1. **Azure Container Apps Setup** (Issue 1) must be completed — environment created, all deployment secrets added to the repository.
+1. **Azure Infra Provisioning-ACA** (Issue 1) must be completed — environment created, all deployment secrets added to the repository.
 2. All page issues (Issues 2–7) should be closed — Home Page, Web UI, VS Code, CLI, SDK, and App pages are committed and pushed to `main`.
 
 ## Steps

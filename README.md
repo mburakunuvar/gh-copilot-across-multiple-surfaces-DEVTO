@@ -63,7 +63,7 @@ gh issue list --repo <owner>/<your-new-repo>
 
 ## Demo Scenarios
 
-### Issue 1 — Azure Container Apps Setup
+### Issue 1 — Azure Infra Provisioning-ACA
 **Label**: `init-demo`
 
 Create Azure Container Registry and Container Apps resources, add deployment secrets, and verify the live URL. The deployment workflow is `workflow_dispatch` only — trigger it manually after setup to deploy the container.
@@ -115,13 +115,13 @@ Build a child page for GH Copilot App. Follows the same structure and style as t
 ### Issue 8 — Azure Deployment
 **Label**: `copilot-cli`
 
-> **⚠️ Prerequisite**: Issues #2–#7 must be closed before deployment. Issue #1 (Azure Container Apps Setup) must be completed first.
+> **⚠️ Prerequisite**: Issues #2–#7 must be closed before deployment. Issue #1 (Azure Infra Provisioning-ACA) must be completed first.
 
-Verify all page issues are closed, then trigger the deployment workflow. The `auto-deploy.yml` workflow can also trigger this automatically when the last page issue and Azure Infra Review are closed.
+Verify all page issues are closed, then trigger the deployment workflow. The `auto-deploy.yml` workflow can also trigger this automatically when the last page issue and Azure Infra Review-ACA are closed.
 
 ---
 
-### Issue 9 — Azure Infra Review
+### Issue 9 — Azure Infra Review-ACA
 **Label**: `aca-infra-auditor`
 
 Run an Azure Container Apps infrastructure review using the custom agent `aca-infra-auditor.agent`, then capture short, actionable recommendations.
@@ -146,7 +146,7 @@ Issues are spread across four Copilot modes, demonstrating how they work togethe
 | **Coding Agent (Web UI)** | `coding-agent` | 3 |
 | **Custom Agent** | `aca-infra-auditor` | 9 |
 
-The `auto-deploy.yml` workflow watches for issue closures. When all six page issues (2–7) are closed, it automatically triggers the Azure Container Apps CI/CD deployment (Issue 8). Azure Infra Review (Issue 9) is run manually after deployment is verified.
+The `auto-deploy.yml` workflow watches for issue closures. When all six page issues (2–7) are closed, it automatically triggers the Azure Container Apps CI/CD deployment (Issue 8). Azure Infra Review-ACA (Issue 9) is run manually after deployment is verified.
 
 ---
 
@@ -154,7 +154,7 @@ The `auto-deploy.yml` workflow watches for issue closures. When all six page iss
 
 | Issue | Task | Label |
 |---|---|---|
-| 1 | Azure Container Apps Setup | `init-demo` |
+| 1 | Azure Infra Provisioning-ACA | `init-demo` |
 | 2 | Scaffold & Beautify Home Page | `copilot-cli` |
 | 3 | GH Copilot in Web UI Page | `coding-agent` |
 | 4 | GH Copilot in VS Code Page | `agent-mode` |
@@ -162,7 +162,7 @@ The `auto-deploy.yml` workflow watches for issue closures. When all six page iss
 | 6 | GH Copilot SDK Page | `copilot-cli` |
 | 7 | GH Copilot App Page | `copilot-cli` |
 | 8 | Azure Deployment | `copilot-cli` |
-| 9 | Azure Infra Review | `aca-infra-auditor` |
+| 9 | Azure Infra Review-ACA | `aca-infra-auditor` |
 | 10 | Clean Up Azure Resources | `post-demo` |
 
 ---

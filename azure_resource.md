@@ -1,6 +1,6 @@
 # Azure Resource Details
 
-> Update this file manually during the **Azure Container Apps Setup** issue (Issue #1).
+> Update this file manually during the **Azure Infra Provisioning-ACA** issue (Issue #1).
 > Fill in the actual values after a successful deployment so the team can reference them.
 
 | Property | Value |

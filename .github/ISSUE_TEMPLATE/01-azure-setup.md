@@ -1,7 +1,7 @@
 ---
-name: "Issue 1 — Azure Container Apps Setup"
+name: "Issue 1 — Azure Infra Provisioning-ACA"
 about: "Deploy blank pages to one Azure Container App"
-title: "Azure Container Apps Setup"
+title: "Azure Infra Provisioning-ACA"
 labels: "init-demo"
 ---
 

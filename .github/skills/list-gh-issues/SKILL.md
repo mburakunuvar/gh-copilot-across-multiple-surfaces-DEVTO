@@ -1,9 +1,9 @@
 ---
-agent: 'agent'
+name: list-gh-issues
 description: 'List GitHub issues for this repository with optional filters'
+disable-model-invocation: true
 argument-hint: 'Optional: state (open/closed/all), label, or assignee'
 ---
-
 List the GitHub issues for the current repository using the `gh` CLI.
 
 By default, list **open** issues without prompting the user.

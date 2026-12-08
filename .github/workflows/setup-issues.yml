@@ -27,7 +27,7 @@ jobs:
       - name: Check if demo issues already exist
         id: check
         run: |
-          FOUND=$(gh issue list --repo "$REPO" --state all --search "Azure Container Apps Setup in:title" --json number --jq 'length')
+          FOUND=$(gh issue list --repo "$REPO" --state all --search '"Azure Infra Provisioning-ACA" in:title' --json number --jq 'length')
           if [ "$FOUND" -gt 0 ]; then
             echo "Demo issues already exist. To re-create, close/delete existing demo issues first."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -35,7 +35,7 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Issue 1 — Azure Container Apps Setup
+      - name: Issue 1 — Azure Infra Provisioning-ACA
         if: steps.check.outputs.skip == 'false'
         run: |
           cat > /tmp/body.md <<'EOF'
@@ -63,7 +63,7 @@ jobs:
           8. Update `azure_resource.md` with the actual resource details, commit and push.
           EOF
           sed -i 's/^          //' /tmp/body.md
-          gh issue create --repo "$REPO" --label "init-demo" --title "Azure Container Apps Setup" --body-file /tmp/body.md
+          gh issue create --repo "$REPO" --label "init-demo" --title "Azure Infra Provisioning-ACA" --body-file /tmp/body.md
 
       - name: Issue 2 — Scaffold and Beautify the Home Page
         if: steps.check.outputs.skip == 'false'
@@ -223,7 +223,7 @@ jobs:
           Deploy the full site to Azure Container Apps and verify it is live.
 
           ## Pre-flight requirements
-          1. **Azure Container Apps Setup** (Issue 1) must be completed — environment created, all deployment secrets added to the repository.
+          1. **Azure Infra Provisioning-ACA** (Issue 1) must be completed — environment created, all deployment secrets added to the repository.
           2. All page issues (Issues 2–7) should be closed — Home Page, Web UI, VS Code, CLI, SDK, and App pages are committed and pushed to `main`.
 
           ## Steps
@@ -278,14 +278,14 @@ jobs:
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "copilot-cli" --title "Azure Deployment" --body-file /tmp/body.md
 
-      - name: Issue 9 — Azure Infra Review
+      - name: Issue 9 — Azure Infra Review-ACA
         if: steps.check.outputs.skip == 'false'
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
           Run an Azure Container Apps infrastructure review using the custom agent `aca-infra-auditor.agent`.
 
-          - Title: **Azure Infra Review**
+          - Title: **Azure Infra Review-ACA**
           - Review from an Azure Well-Architected perspective and suggest short, practical improvements for demo usage.
           - Keep findings concise and actionable.
           - Reference guidance: https://github.com/MicrosoftDocs/well-architected/blob/main/well-architected/service-guides/azure-container-apps.md
@@ -301,7 +301,7 @@ jobs:
           2. Document recommended improvements and close this issue.
           EOF
           sed -i 's/^          //' /tmp/body.md
-          gh issue create --repo "$REPO" --label "aca-infra-auditor" --title "Azure Infra Review" --body-file /tmp/body.md
+          gh issue create --repo "$REPO" --label "aca-infra-auditor" --title "Azure Infra Review-ACA" --body-file /tmp/body.md
 
       - name: Issue 10 — Clean Up Azure Resources
         if: steps.check.outputs.skip == 'false'

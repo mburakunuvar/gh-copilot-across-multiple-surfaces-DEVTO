@@ -1,7 +1,11 @@
 # Updated Issues Reference
 
-## Current issue titles and labels
-1. Azure Container Apps Setup (`init-demo`)
+These are the issues defined by the manually triggered [Setup Demo Issues workflow](.github/workflows/setup-issues.yml). The numbers below indicate workflow order, not GitHub issue numbers.
+
+The workflow skips creating all issues if an open or closed issue has "Azure Infra Provisioning-ACA" in its title. Labels indicate the intended work or agent; the workflow does not assign GitHub users.
+
+## Issue titles and labels
+1. Azure Infra Provisioning-ACA (`init-demo`)
 2. Scaffold and Beautify the Home Page (`copilot-cli`)
 3. GH Copilot in Web UI Page (`coding-agent`)
 4. GH Copilot in VS Code Page (`agent-mode`)
@@ -9,8 +13,13 @@
 6. GH Copilot SDK Page (`copilot-cli`)
 7. GH Copilot App Page (`copilot-cli`)
 8. Azure Deployment (`copilot-cli`)
-9. Azure Infra Review (`aca-infra-auditor`)
+9. Azure Infra Review-ACA (`aca-infra-auditor`)
 10. Clean Up Azure Resources (`post-demo`)
+
+## Order of work
+- Complete Azure Infra Provisioning-ACA and close the home and child page issues before Azure Deployment.
+- Complete Azure Deployment before Azure Infra Review-ACA.
+- Clean up Azure resources only after the demo is complete and the live site is no longer needed.
 
 ## Home page button targets
 1. GH Copilot in VS Code -> gh-copilot-vscode.html
