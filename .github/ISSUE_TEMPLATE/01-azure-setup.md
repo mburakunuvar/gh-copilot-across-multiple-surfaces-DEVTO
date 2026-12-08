@@ -1,6 +1,6 @@
 ---
 name: "Issue 1 — Azure Infra Provisioning-ACA"
-about: "Deploy blank pages to one Azure Container App"
+about: "Deploy the raw starter site to one Azure Container App"
 title: "Azure Infra Provisioning-ACA"
 labels: "init-demo"
 ---
@@ -18,16 +18,14 @@ Use the repository-local `aca-infra-provisioner` skill at
 If automatic selection does not occur, explicitly ask Copilot to use the skill.
 
 ### Steps
-1. The skill proposes your active Azure CLI subscription, the repository's default branch/commit, Sweden Central, resource group `live-demo-ghcp`, and valid environment/app/ACR names. Override any value if needed.
-2. A local/remote `index.html` difference in CRLF versus LF line endings is fine; real content changes need clarification. The committed remote starter page is the deployment source.
-3. Review the resolved plan and choose **Approve**, **Change details**, or **Cancel** when prompted. One approval covers the shown costs, resources, identity/roles, ACR admin, ten secrets, and workflow dispatch; you need not copy a long authorization statement. On approval, the agent should continue without another prompt for the same scope.
-4. Provision the resource group, Basic ACR, and ACA environment in the approved subscription/region.
-5. Configure the scoped deployment identity, enable ACR admin access, and securely set the workflow's ten repository secrets. Never paste secrets into chat.
-6. Dispatch the existing **Azure Container Apps CI/CD** workflow on the approved branch and wait for the correlated run to succeed.
-7. Verify the expected image/revision and HTTPS HTTP 200 with content matching the starter `index.html` at the deployed commit.
-8. Update `azure_resource.md` with actual nonsecret resource details.
+1. Use the active `az login` subscription, Sweden Central, and resource group `live-demo-ghcp` by default; override them if needed.
+2. Confirm the local files are the raw starter site. Review the proposed public app, required resources, and ongoing costs, then choose **Approve**, **Change details**, or **Cancel**.
+3. Use Azure CLI to build and deploy the local site directly. The CLI creates or reuses the app, Container Apps environment, registry, and potentially a logging workspace.
+4. Verify the live HTTPS homepage matches the deployed starter snapshot, and update `azure_resource.md` with actual nonsecret resource details.
+
+No app registration, client secret, GitHub Actions, GitHub secrets, or local Docker is required.
 
 ### Completion
-- Record the deployed commit, successful workflow run URL, live URL, and content verification.
+- Record the live URL, resource details, and content verification.
 - Ask before committing/pushing, posting evidence, or closing this issue; do not assume its GitHub number is 1.
 - Leave page development, later full-site deployment, and resource cleanup to their separate workshop tasks.

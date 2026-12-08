@@ -20,8 +20,10 @@ The workflow skips creating all issues if an open or closed issue has "Azure Inf
 - Start Azure Infra Provisioning-ACA with **"Deploy this project to Azure Container Apps."**
   The [provisioning skill](.github/skills/aca-infra-provisioner/SKILL.md) proposes
   the active Azure CLI subscription, Sweden Central, and `live-demo-ghcp`, then
-  asks for one deployment approval. See the [runbook](template-azureapp.md).
+  asks for one deployment approval. It deploys the local starter without GitHub
+  deployment secrets or Actions. See the [runbook](template-azureapp.md).
 - Complete Azure Infra Provisioning-ACA and close the home and child page issues before Azure Deployment.
+- Deploy the completed site manually with Azure CLI using the existing app and registry.
 - Complete Azure Deployment before Azure Infra Review-ACA.
 - Clean up Azure resources only after the demo is complete and the live site is no longer needed.
 

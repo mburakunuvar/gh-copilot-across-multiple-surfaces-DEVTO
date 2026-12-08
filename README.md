@@ -7,12 +7,12 @@ A hands-on demo showcasing **GitHub Copilot across multiple modes** — CLI, Age
 
 ## About This Demo
 
-This demo walks through a realistic developer workflow driven entirely by GitHub Issues. Each issue is assigned to a different Copilot mode — **Copilot CLI**, **Agent Mode (IDE)**, **Coding Agent (Web UI)**, or a **Custom Agent** — demonstrating how they collaborate across a single project. Once all pages are built, an automated workflow triggers deployment to Azure.
+This demo walks through a realistic developer workflow driven by GitHub Issues. Each issue is assigned to a different Copilot mode — **Copilot CLI**, **Agent Mode (IDE)**, **Coding Agent (Web UI)**, or a **Custom Agent** — demonstrating how they collaborate across a single project. Deploy the site to Azure using the signed-in Azure CLI.
 
 By the end of the demo, a small web app has been:
 - **Built** (home page + five child pages, each tackled by a different Copilot mode)
 - **Audited** by a custom infrastructure agent
-- **Deployed** to Azure Container Apps via CI/CD
+- **Deployed** to Azure Container Apps using Azure CLI
 
 ### Content Pages
 
@@ -36,6 +36,7 @@ Before running this demo, make sure the following are in place:
 - **Copilot CLI** installed and authenticated — verify with `gh auth status`
 - **VS Code** with Copilot Agent Mode for IDE-based issues
 - **GitHub.com** access for Coding Agent (Web UI) issues
+- **Azure CLI** signed in to a subscription with permission to deploy Container Apps and build images
 
 > 🎬 **The live demo starts at Issue 1.** All issues are worked through during the demo.
 
@@ -66,7 +67,10 @@ gh issue list --repo <owner>/<your-new-repo>
 ### Issue 1 — Azure Infra Provisioning-ACA
 **Label**: `init-demo`
 
-Create Azure Container Registry and Container Apps resources, add deployment secrets, and verify the live URL. The deployment workflow is `workflow_dispatch` only — trigger it manually after setup to deploy the container.
+Ask Copilot: **Deploy this project to Azure Container Apps.** The
+[provisioning skill](.github/skills/aca-infra-provisioner/SKILL.md) uses your
+Azure CLI session to deploy the raw starter site. See the [runbook](template-azureapp.md).
+No app registration, client secret, GitHub deployment secrets, or local Docker is required.
 
 ---
 
@@ -117,7 +121,8 @@ Build a child page for GH Copilot App. Follows the same structure and style as t
 
 > **⚠️ Prerequisite**: Issues #2–#7 must be closed before deployment. Issue #1 (Azure Infra Provisioning-ACA) must be completed first.
 
-Verify all page issues are closed, then trigger the deployment workflow. The `auto-deploy.yml` workflow can also trigger this automatically when the last page issue and Azure Infra Review-ACA are closed.
+Once the pages are ready, follow the runbook's **Later: deploy the completed site**
+section to redeploy with Azure CLI and verify the live site.
 
 ---
 
@@ -135,7 +140,7 @@ After the demo is complete, delete all Azure resources (Resource Group, Containe
 
 ---
 
-## Multi-Mode Workflow & Auto-Deploy
+## Multi-Mode Workflow
 
 Issues are spread across four Copilot modes, demonstrating how they work together:
 
@@ -146,7 +151,9 @@ Issues are spread across four Copilot modes, demonstrating how they work togethe
 | **Coding Agent (Web UI)** | `coding-agent` | 3 |
 | **Custom Agent** | `aca-infra-auditor` | 9 |
 
-The `auto-deploy.yml` workflow watches for issue closures. When all six page issues (2–7) are closed, it automatically triggers the Azure Container Apps CI/CD deployment (Issue 8). Azure Infra Review-ACA (Issue 9) is run manually after deployment is verified.
+Issue 8 is deployed manually with Azure CLI after all page issues are complete.
+Issue 9 is run manually after deployment is verified. Closing issues does not
+trigger deployment.
 
 ---
 
@@ -182,6 +189,4 @@ The `auto-deploy.yml` workflow watches for issue closures. When all six page iss
 | `template-azureapp.md` | Reusable runbook for Azure Container Apps setup (Issue #1) |
 | `azure_resource.md` | Azure resource details (filled in during Issue #1) |
 | `.github/workflows/setup-issues.yml` | Creates issues and labels — trigger manually after using the template (see [Getting Started](#getting-started)) |
-| `.github/workflows/azure-container-apps.yml` | Manual-trigger deployment to Azure Container Apps |
-| `.github/workflows/auto-deploy.yml` | Auto-triggers deployment when all page issues (2–7) are closed |
 | `.github/agents/aca-infra-auditor.agent.md` | Custom agent for auditing Azure Container Apps deployments |
