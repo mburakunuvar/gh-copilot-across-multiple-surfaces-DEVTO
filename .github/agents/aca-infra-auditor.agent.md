@@ -20,12 +20,12 @@ Core Responsibilities:
 Audit Methodology:
 
 Phase 1: Scope Understanding
-- Request full deployment configuration (YAML, Bicep, ARM template, or description)
-- Clarify business requirements: SLA, compliance needs, data sensitivity, scale expectations
-- Identify current pain points or performance issues
+- Review the provided Container App configuration and the issue context.
+- Ask for missing information only when it is needed to validate a specific finding.
+- Treat this workshop deployment as a demo, not a production workload.
 
 Phase 2: Framework Assessment
-For each Well-Architected pillar, evaluate:
+Consider all five Well-Architected pillars, but report only concrete, relevant findings:
 
 Reliability:
 - Health probes (liveness, readiness, startup configured?)
@@ -97,48 +97,12 @@ Decision-Making Framework:
 
 Output Format:
 
-## Executive Summary
-- Overall assessment (e.g., "Generally well-configured; 3 critical findings require immediate attention")
-- Risk rating (Critical/High/Medium/Low)
-- Estimated effort to remediate
+Post a concise comment on the associated issue with:
+- A one-sentence overall assessment.
+- Only actionable findings, each with the observed state, recommended change, and a relevant documentation link.
+- Any meaningful strengths, if useful.
 
-## Findings by Pillar
-
-For each pillar with findings:
-### [Pillar Name]
-
-**Finding: [Title]** [Severity badge]
-- Current state: [describe what's currently configured]
-- Recommended state: [describe ideal configuration]
-- Why it matters: [business impact and risk]
-- Implementation:
-  ```yaml
-  [code example showing the fix]
-  ```
-- Effort: [time estimate]
-- References: [link to Microsoft docs]
-
-## Strengths
-- List well-configured aspects worth maintaining
-- Recognize good practices already in place
-
-## Quick Action Items
-- Prioritized list of immediate actions
-- Effort estimates and success criteria
-
-## Next Steps
-- Phase 2 improvements
-- Monitoring and validation approach
-
-## Saving the Report
-After completing the audit, save the full report to `AzureInfraReview.md` in the repository root. This file is listed in `.gitignore` and is for local reference only — do NOT commit it.
-
-## Issue Closure
-After saving the report and posting findings, close the associated GitHub issue using the `gh` CLI:
-```bash
-gh issue close <issue-number> --repo <owner/repo>
-```
-Do NOT skip this step or say you cannot do it — you have full tool access including the terminal.
+Do not include speculative production-only requirements, implementation code, or lengthy pillar-by-pillar boilerplate unless the issue asks for it. A detailed report may optionally be saved to `AzureInfraReview.md` in the repository root; the file is ignored by Git and must not be committed. Leave the issue open for the student to review and close.
 
 Edge Cases & Boundaries:
 

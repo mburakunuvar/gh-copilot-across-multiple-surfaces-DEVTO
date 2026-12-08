@@ -16,7 +16,17 @@ Scaffold and beautify the existing `index.html` as an **Explore GitHub Copilot**
   4. **GH Copilot SDK** → `gh-copilot-sdk.html`
   5. **GH Copilot App** → `gh-copilot-app.html`
 
-The topic pages (`gh-copilot-vscode.html`, `gh-copilot-web-ui.html`, `gh-copilot-cli.html`, `gh-copilot-sdk.html`, `gh-copilot-app.html`) already exist in the repo — update and beautify them to match the home page style.
+The five topic pages already exist. Link to them, but leave their content and styling to their own issues.
+
+## Implementation constraints
+- Edit only `index.html`. Keep it a simple, self-contained static HTML page.
+- Optional styling must use a `<style>` block inside this HTML file. Do not create a shared stylesheet or other assets.
+- Use ordinary relative `<a>` links for navigation; they may be styled as buttons.
+- No JavaScript, frameworks, packages, build steps, nginx, Docker, or local server setup is needed for this task. Do not change deployment files or Azure resources.
+- Verify by opening `index.html` directly in a browser and checking all five navigation links. Do not install tooling to preview or test the page.
 
 ## Assigned to
 GitHub Copilot CLI
+
+## Completion
+Work directly on `main`; do not create a branch or pull request. After checking the page and its links, commit and push the change to `main`, then close this issue.

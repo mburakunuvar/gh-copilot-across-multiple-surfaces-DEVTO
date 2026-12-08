@@ -24,19 +24,32 @@ jobs:
           gh label create "aca-infra-auditor" --repo "$REPO" --color "B60205" --description "Assigned to ACA infra custom auditor agent" --force
           gh label create "post-demo"    --repo "$REPO" --color "FBCA04" --description "Post-demo cleanup tasks"          --force
 
-      - name: Check if demo issues already exist
+      - name: Find missing demo issues
         id: check
         run: |
-          FOUND=$(gh issue list --repo "$REPO" --state all --search '"Azure Infra Provisioning-ACA" in:title' --json number --jq 'length')
-          if [ "$FOUND" -gt 0 ]; then
-            echo "Demo issues already exist. To re-create, close/delete existing demo issues first."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
+          EXISTING=$(gh issue list --repo "$REPO" --state all --limit 1000 --json title --jq '.[].title')
+          MISSING=()
+          while IFS= read -r TITLE; do
+            if ! grep -Fxq -- "$TITLE" <<< "$EXISTING"; then
+              MISSING+=("$TITLE")
+            fi
+          done <<'EOF'
+          Azure Infra Provisioning-ACA
+          Scaffold and Beautify the Home Page
+          GH Copilot in Web UI Page
+          GH Copilot in VS Code Page
+          GH Copilot CLI Page
+          GH Copilot SDK Page
+          GH Copilot App Page
+          Azure Deployment
+          Azure Infra Review-ACA
+          Clean Up Azure Resources
+          EOF
+          MISSING_JSON=$(jq -cn '$ARGS.positional' --args "${MISSING[@]}")
+          echo "missing=$MISSING_JSON" >> "$GITHUB_OUTPUT"
 
       - name: Issue 1 — Azure Infra Provisioning-ACA
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'Azure Infra Provisioning-ACA')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -68,7 +81,7 @@ jobs:
           gh issue create --repo "$REPO" --label "init-demo" --title "Azure Infra Provisioning-ACA" --body-file /tmp/body.md
 
       - name: Issue 2 — Scaffold and Beautify the Home Page
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'Scaffold and Beautify the Home Page')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -82,16 +95,26 @@ jobs:
             4. **GH Copilot SDK** → `gh-copilot-sdk.html`
             5. **GH Copilot App** → `gh-copilot-app.html`
 
-          The topic pages (`gh-copilot-vscode.html`, `gh-copilot-web-ui.html`, `gh-copilot-cli.html`, `gh-copilot-sdk.html`, `gh-copilot-app.html`) already exist in the repo — update and beautify them to match the home page style.
+          The five topic pages already exist. Link to them, but leave their content and styling to their own issues.
+
+          ## Implementation constraints
+          - Edit only `index.html`. Keep it a simple, self-contained static HTML page.
+          - Optional styling must use a `<style>` block inside this HTML file. Do not create a shared stylesheet or other assets.
+          - Use ordinary relative `<a>` links for navigation; they may be styled as buttons.
+          - No JavaScript, frameworks, packages, build steps, nginx, Docker, or local server setup is needed for this task. Do not change deployment files or Azure resources.
+          - Verify by opening `index.html` directly in a browser and checking all five navigation links. Do not install tooling to preview or test the page.
 
           ## Assigned to
           GitHub Copilot CLI
+
+          ## Completion
+          Work directly on `main`; do not create a branch or pull request. After checking the page and its links, commit and push the change to `main`, then close this issue.
           EOF
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "copilot-cli" --title "Scaffold and Beautify the Home Page" --body-file /tmp/body.md
 
       - name: Issue 3 — GH Copilot in Web UI Page
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'GH Copilot in Web UI Page')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -104,21 +127,26 @@ jobs:
             - https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent
             - https://docs.github.com/en/copilot/concepts/agents/code-review
 
+          ## Implementation constraints
+          - Edit only `gh-copilot-web-ui.html`. Keep it a simple, self-contained static HTML page.
+          - Optional styling must use a `<style>` block inside this HTML file. Match the home page visually without creating a shared stylesheet or editing other pages.
+          - Include an ordinary relative `<a href="index.html">Back to Home</a>` link.
+          - No JavaScript, frameworks, packages, build steps, nginx, Docker, or local server setup is needed for this task. Do not change deployment files or Azure resources.
+          - Verify by opening this HTML file directly in a browser and checking the home and official reference links. Do not install tooling to preview or test the page.
+
           ## Assigned to
-          Cloud Agent on Github.com
+          GitHub Copilot cloud agent on GitHub.com. The student assigns Copilot to this issue; the label alone does not assign it.
 
           ## Completion
-          Once the page is built:
-          1. Commit the changes
-          2. Pull and rebase from remote: `git pull --rebase origin main`
-          3. Push to remote: `git push origin main`
-          4. Close this issue from the GitHub UI or with `gh issue close <this-issue-number>`
+          1. The cloud agent creates a pull request targeting `main` and links it to this issue with a closing reference, such as `Closes #<issue-number>`. The agent does not merge it.
+          2. The student checks the changed file, marks the pull request ready if it is a draft, requests Copilot code review, and reviews the feedback.
+          3. The student merges the pull request when satisfied. GitHub closes this issue when the linked pull request is merged.
           EOF
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "coding-agent" --title "GH Copilot in Web UI Page" --body-file /tmp/body.md
 
       - name: Issue 4 — GH Copilot in VS Code Page
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'GH Copilot in VS Code Page')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -129,21 +157,24 @@ jobs:
           - The page should follow the same structure and style as the home page (`index.html`).
           - Use https://code.visualstudio.com/docs/agents/concepts/overview for content.
 
+          ## Implementation constraints
+          - Edit only `gh-copilot-vscode.html`. Keep it a simple, self-contained static HTML page.
+          - Optional styling must use a `<style>` block inside this HTML file. Match the home page visually without creating a shared stylesheet or editing other pages.
+          - Include an ordinary relative `<a href="index.html">Back to Home</a>` link.
+          - No JavaScript, frameworks, packages, build steps, nginx, Docker, or local server setup is needed for this task. Do not change deployment files or Azure resources.
+          - Verify by opening this HTML file directly in a browser and checking the home and official reference links. Do not install tooling to preview or test the page.
+
           ## Assigned to
           Copilot Agent Mode (IDE)
 
           ## Completion
-          Once the page is built:
-          1. Commit the changes
-          2. Pull and rebase from remote: `git pull --rebase origin main`
-          3. Push to remote: `git push origin main`
-          4. Close this issue from the GitHub UI or with `gh issue close <this-issue-number>`
+          Work directly on `main`; do not create a branch or pull request. Pull the latest `main` before editing, then commit and push the change to `main`. After checking the page and its links, close this issue.
           EOF
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "agent-mode" --title "GH Copilot in VS Code Page" --body-file /tmp/body.md
 
       - name: Issue 5 — GH Copilot CLI Page
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'GH Copilot CLI Page')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -154,21 +185,24 @@ jobs:
           - The page should follow the same structure and style as the home page (`index.html`).
           - Use https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/overview for content.
 
+          ## Implementation constraints
+          - Edit only `gh-copilot-cli.html`. Keep it a simple, self-contained static HTML page.
+          - Optional styling must use a `<style>` block inside this HTML file. Match the home page visually without creating a shared stylesheet or editing other pages.
+          - Include an ordinary relative `<a href="index.html">Back to Home</a>` link.
+          - No JavaScript, frameworks, packages, build steps, nginx, Docker, or local server setup is needed for this task. Do not change deployment files or Azure resources.
+          - Verify by opening this HTML file directly in a browser and checking the home and official reference links. Do not install tooling to preview or test the page.
+
           ## Assigned to
           GitHub Copilot CLI
 
           ## Completion
-          Once the page is built:
-          1. Commit the changes
-          2. Pull and rebase from remote: `git pull --rebase origin main`
-          3. Push to remote: `git push origin main`
-          4. Close this issue from the GitHub UI or with `gh issue close <this-issue-number>`
+          Work directly on `main`; do not create a branch or pull request. Pull the latest `main` before editing, then commit and push the change to `main`. After checking the page and its links, close this issue.
           EOF
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "copilot-cli" --title "GH Copilot CLI Page" --body-file /tmp/body.md
 
       - name: Issue 6 — GH Copilot SDK Page
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'GH Copilot SDK Page')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -179,21 +213,24 @@ jobs:
           - The page should follow the same structure and style as the home page (`index.html`).
           - Use https://github.com/github/copilot-sdk?utm_source=blog-cli-sdk-repo-cta&utm_medium=blog&utm_campaign=cli-sdk-jan-2026 for content.
 
+          ## Implementation constraints
+          - Edit only `gh-copilot-sdk.html`. Keep it a simple, self-contained static HTML page.
+          - Optional styling must use a `<style>` block inside this HTML file. Match the home page visually without creating a shared stylesheet or editing other pages.
+          - Include an ordinary relative `<a href="index.html">Back to Home</a>` link.
+          - No JavaScript, frameworks, packages, build steps, nginx, Docker, or local server setup is needed for this task. Do not change deployment files or Azure resources.
+          - Verify by opening this HTML file directly in a browser and checking the home and official reference links. Do not install tooling to preview or test the page.
+
           ## Assigned to
           GitHub Copilot CLI
 
           ## Completion
-          Once the page is built:
-          1. Commit the changes
-          2. Pull and rebase from remote: `git pull --rebase origin main`
-          3. Push to remote: `git push origin main`
-          4. Close this issue from the GitHub UI or with `gh issue close <this-issue-number>`
+          Work directly on `main`; do not create a branch or pull request. Pull the latest `main` before editing, then commit and push the change to `main`. After checking the page and its links, close this issue.
           EOF
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "copilot-cli" --title "GH Copilot SDK Page" --body-file /tmp/body.md
 
       - name: Issue 7 — GH Copilot App Page
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'GH Copilot App Page')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -204,21 +241,24 @@ jobs:
           - The page should follow the same structure and style as the home page (`index.html`).
           - Use https://github.com/github/app for content.
 
+          ## Implementation constraints
+          - Edit only `gh-copilot-app.html`. Keep it a simple, self-contained static HTML page.
+          - Optional styling must use a `<style>` block inside this HTML file. Match the home page visually without creating a shared stylesheet or editing other pages.
+          - Include an ordinary relative `<a href="index.html">Back to Home</a>` link.
+          - No JavaScript, frameworks, packages, build steps, nginx, Docker, or local server setup is needed for this task. Do not change deployment files or Azure resources.
+          - Verify by opening this HTML file directly in a browser and checking the home and official reference links. Do not install tooling to preview or test the page.
+
           ## Assigned to
           GitHub Copilot CLI
 
           ## Completion
-          Once the page is built:
-          1. Commit the changes
-          2. Pull and rebase from remote: `git pull --rebase origin main`
-          3. Push to remote: `git push origin main`
-          4. Close this issue from the GitHub UI or with `gh issue close <this-issue-number>`
+          Work directly on `main`; do not create a branch or pull request. Pull the latest `main` before editing, then commit and push the change to `main`. After checking the page and its links, close this issue.
           EOF
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "copilot-cli" --title "GH Copilot App Page" --body-file /tmp/body.md
 
       - name: Issue 8 — Azure Deployment
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'Azure Deployment')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -244,7 +284,7 @@ jobs:
           gh issue create --repo "$REPO" --label "copilot-cli" --title "Azure Deployment" --body-file /tmp/body.md
 
       - name: Issue 9 — Azure Infra Review-ACA
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'Azure Infra Review-ACA')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
@@ -262,24 +302,23 @@ jobs:
           Custom agent `aca-infra-auditor.agent`
 
           ## Completion
-          1. Save the full audit report to `AzureInfraReview.md` in the repository root (this file is in `.gitignore` — it is for local reference only).
-          2. Document recommended improvements and close this issue.
+          Post a concise summary of actionable findings and recommendations as a comment on this issue. The full report may be saved to `AzureInfraReview.md` for local reference; it is ignored by Git and does not need to be committed. Review the summary, then close the issue.
           EOF
           sed -i 's/^          //' /tmp/body.md
           gh issue create --repo "$REPO" --label "aca-infra-auditor" --title "Azure Infra Review-ACA" --body-file /tmp/body.md
 
       - name: Issue 10 — Clean Up Azure Resources
-        if: steps.check.outputs.skip == 'false'
+        if: contains(fromJSON(steps.check.outputs.missing), 'Clean Up Azure Resources')
         run: |
           cat > /tmp/body.md <<'EOF'
           ## Task
           After the demo is complete, delete all Azure resources to avoid unnecessary costs.
 
           ### Steps
-          1. Go to the [Azure Portal](https://portal.azure.com)
-          2. Navigate to the **Resource Group** created for this demo
-          3. Click **Delete resource group** and confirm
-          4. Verify the Container App, Container Apps environment, Container Registry, and any associated resources are fully removed
+          1. Use `azure_resource.md` to identify the demo subscription and resource group. In the Azure Portal, select that subscription and verify the resource group name.
+          2. Check that the resource group contains only resources created for this demo. If it contains anything unexpected, stop and ask before deleting.
+          3. Delete the verified resource group and confirm.
+          4. Verify the Container App, Container Apps environment, Container Registry, and associated demo resources are removed.
 
           > ⚠️ Only do this after the demo is fully complete and you no longer need the live URL.
           EOF

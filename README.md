@@ -44,6 +44,8 @@ Before running this demo, make sure the following are in place:
 
 ## Getting Started
 
+Create the demo issues manually using the numbered [issue templates](.github/ISSUE_TEMPLATE/), or use the workflow below. Keep the implementation constraints in each page issue when copying its task into an agent.
+
 After creating a new repo from this template, the **10 demo issues are not created automatically** — GitHub does not trigger workflows on the initial commit from a template.
 
 Run this command once to seed all issues and labels:
@@ -64,6 +66,15 @@ gh issue list --repo <owner>/<your-new-repo>
 
 ## Demo Scenarios
 
+### Page development rules (Issues 2-7)
+
+- Build simple, self-contained HTML pages. Optional CSS belongs in a `<style>` block inside each page.
+- Each issue edits only its own HTML file. Issue 2 links to the existing child pages; Issues 3-7 handle those pages individually.
+- Issue 3 is the only page task that uses a pull request. Issues 2 and 4-7 are done directly on `main`; ensure the student has push access and the repository allows direct pushes to `main`.
+- No JavaScript, frameworks, dependencies, shared stylesheets, build steps, or local web server are needed.
+- Open the HTML files directly in a browser to preview them and check their links.
+- Do not configure nginx, Docker, or Azure as part of page development. The existing container setup is only for the separate Azure exercises (Issues 1, 8, 9, and 10).
+
 ### Issue 1 — Azure Infra Provisioning-ACA
 **Label**: `init-demo`
 
@@ -77,42 +88,43 @@ No app registration, client secret, GitHub deployment secrets, or local Docker i
 ### Issue 2 — Scaffold and Beautify the Home Page
 **Label**: `copilot-cli`
 
-Scaffold and beautify `index.html` as a **Welcome to GH Copilot** overview page with five navigation buttons linking to these child pages: GH Copilot in VS Code, GH Copilot in Web UI, GH Copilot CLI, GH Copilot SDK, GH Copilot App.
+Scaffold and beautify only `index.html` as an **Explore GitHub Copilot across multiple modes** overview page with five ordinary navigation links, optionally styled as buttons, linking to these child pages: GH Copilot in VS Code, GH Copilot in Web UI, GH Copilot CLI, GH Copilot SDK, GH Copilot App. Do not edit the child pages in this issue.
+After checking the page and its links, commit and push directly to `main`, then close the issue.
 
 ---
 
 ### Issue 3 — GH Copilot in Web UI Page
 **Label**: `coding-agent`
 
-Build a child page for GH Copilot in Web UI. Follows the same structure and style as the home page. Assigned to Cloud Agent on GitHub.com.
+Build a child page for GH Copilot in Web UI, following the home page's structure and style. Assign the issue to the GitHub Copilot cloud agent; the label alone does not assign it. The agent creates a pull request targeting `main`; the student checks the changed file, marks it ready if it is a draft, requests Copilot code review, reviews the feedback, and merges when satisfied. The linked issue closes when the pull request is merged.
 
 ---
 
 ### Issue 4 — GH Copilot in VS Code Page
 **Label**: `agent-mode`
 
-Build a child page for GH Copilot in VS Code. Follows the same structure and style as the home page. Assigned to Copilot Agent Mode (IDE).
+Build a child page for GH Copilot in VS Code, following the same structure and style as the home page. Use Copilot Agent Mode (IDE), then commit and push directly to `main` and close the issue.
 
 ---
 
 ### Issue 5 — GH Copilot CLI Page
 **Label**: `copilot-cli`
 
-Build a child page for GH Copilot CLI. Follows the same structure and style as the home page.
+Build a child page for GH Copilot CLI, following the same structure and style as the home page. Commit and push directly to `main`, then close the issue.
 
 ---
 
 ### Issue 6 — GH Copilot SDK Page
 **Label**: `copilot-cli`
 
-Build a child page for GH Copilot SDK. Follows the same structure and style as the home page.
+Build a child page for GH Copilot SDK, following the same structure and style as the home page. Commit and push directly to `main`, then close the issue.
 
 ---
 
 ### Issue 7 — GH Copilot App Page
 **Label**: `copilot-cli`
 
-Build a child page for GH Copilot App. Follows the same structure and style as the home page.
+Build a child page for GH Copilot App, following the same structure and style as the home page. Commit and push directly to `main`, then close the issue.
 
 ---
 
@@ -129,14 +141,14 @@ section to redeploy with Azure CLI and verify the live site.
 ### Issue 9 — Azure Infra Review-ACA
 **Label**: `aca-infra-auditor`
 
-Run an Azure Container Apps infrastructure review using the custom agent `aca-infra-auditor.agent`, then capture short, actionable recommendations.
+Run an Azure Container Apps infrastructure review using the custom agent `aca-infra-auditor.agent`. Post a concise summary of actionable recommendations as an issue comment; the full report is optional and local-only. Review the summary, then close the issue.
 
 ---
 
 ### Issue 10 — Clean Up Azure Resources
 **Label**: `post-demo`
 
-After the demo is complete, delete all Azure resources (Resource Group, Container App, Container Registry) to avoid unnecessary costs.
+After the demo is complete, verify the subscription and resource group against `azure_resource.md`. Delete the resource group only if it contains demo resources exclusively; stop if anything unexpected is present.
 
 ---
 

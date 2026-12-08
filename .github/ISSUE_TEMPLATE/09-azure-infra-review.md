@@ -20,5 +20,4 @@ The **Azure Deployment** issue must be completed first.
 Custom agent `aca-infra-auditor.agent`
 
 ## Completion
-1. Save the full audit report to `AzureInfraReview.md` in the repository root (this file is in `.gitignore` — it is for local reference only).
-2. Document recommended improvements and close this issue.
+Post a concise summary of actionable findings and recommendations as a comment on this issue. The full report may be saved to `AzureInfraReview.md` for local reference; it is ignored by Git and does not need to be committed. Review the summary, then close the issue.
